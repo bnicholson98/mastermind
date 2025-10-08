@@ -39,6 +39,10 @@ Feedback should be in no particular order.
 
 You win when all pegs are correct!
 
+## Scoring
+
+The code-maker receives the number of points depending on how many attempts it took the codebreaker to guess correctly. After a pre-determined number of rounds, the player with the highest score wins.
+
 ---
 
 ## 🧱 Project Structure
