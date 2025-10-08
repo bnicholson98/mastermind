@@ -1,0 +1,2 @@
+# No runtime dependencies required - pure Python!
+# This game uses only the Python standard library.

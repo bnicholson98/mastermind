@@ -1,0 +1,3 @@
+"""Player implementations for Mastermind.
+
+"""
