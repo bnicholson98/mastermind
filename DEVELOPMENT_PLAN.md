@@ -156,6 +156,15 @@ def calculate(secret: Code, guess: Code) -> Feedback:
 
 ## Quick Reference
 
+**Installation:**
+```bash
+# Install package (editable mode)
+pip install -e .
+
+# Install with dev dependencies
+pip install -e ".[dev]"
+```
+
 **Run tests:**
 ```bash
 pytest
@@ -172,4 +181,6 @@ mypy src/
 **Run game:**
 ```bash
 python -m mastermind
+# or after installation:
+mastermind
 ```

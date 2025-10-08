@@ -26,6 +26,7 @@ classifiers = [
     "Environment :: Console",
 ]
 keywords = ["game", "puzzle", "mastermind", "terminal", "cli"]
+dependencies = []  # No runtime dependencies - pure Python!
 
 [project.urls]
 Homepage = "https://github.com/yourusername/mastermind"
