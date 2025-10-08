@@ -37,14 +37,15 @@ src/mastermind/
 - [x] Project structure
 - [x] Package configuration
 
-### Phase 2: Core Game Logic
-- [ ] Implement `Code` class
-- [ ] Implement `FeedbackCalculator` (CRITICAL - needs extensive tests!)
-- [ ] Implement `ScoreBoard`
-- [ ] Implement `GameEngine`
-- [ ] Unit tests for all above
+### ✅ Phase 2: Core Game Logic
+- [x] Implement `Code` class
+- [x] Implement `FeedbackCalculator` (CRITICAL - needs extensive tests!)
+- [x] Implement `ScoreBoard`
+- [x] Implement `GameEngine`
+- [x] Unit tests for all above
+- [x] Integration tests for full game flow
 
-**Critical:** Feedback algorithm must handle duplicates correctly!
+**Critical:** Feedback algorithm handles duplicates correctly! ✅
 
 ### Phase 3: UI Components
 - [ ] Implement `ColorSet` with emoji/ANSI
