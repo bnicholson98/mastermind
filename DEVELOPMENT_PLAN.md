@@ -38,7 +38,6 @@ This document outlines the technical architecture, implementation phases, and de
 
 ### Core
 - **Python**: 3.8+
-- **Standard Library Only**: No external runtime dependencies
 
 ### Development Tools
 - **pytest**: Testing framework
@@ -64,71 +63,7 @@ This document outlines the technical architecture, implementation phases, and de
 
 ### Module Structure
 
-```
-mastermind/
-├── src/mastermind/
-│   ├── __init__.py           # Package initialization
-│   ├── __main__.py           # Entry point for python -m mastermind
-│   ├── cli.py                # Command-line interface and argument parsing
-│   ├── game/
-│   │   ├── __init__.py
-│   │   ├── engine.py         # Core game engine and round management
-│   │   ├── code.py           # Code generation and validation
-│   │   ├── feedback.py       # Feedback calculation logic
-│   │   └── score.py          # Scoring system
-│   ├── players/
-│   │   ├── __init__.py
-│   │   ├── base.py           # Abstract player interface
-│   │   ├── human.py          # Human player implementation
-│   │   └── bot.py            # AI player implementation
-│   ├── strategies/
-│   │   ├── __init__.py
-│   │   ├── base.py           # Abstract strategy interface
-│   │   ├── random_guess.py   # Simple random guessing
-│   │   ├── simple_ai.py      # Basic logical deduction
-│   │   └── knuth.py          # Advanced Knuth's algorithm (optional)
-│   ├── ui/
-│   │   ├── __init__.py
-│   │   ├── display.py        # Terminal output formatting
-│   │   ├── colors.py         # Color definitions and rendering
-│   │   ├── input.py          # User input handling and validation
-│   │   └── messages.py       # Text constants and templates
-│   └── config/
-│       ├── __init__.py
-│       ├── settings.py       # Configuration dataclasses
-│       └── constants.py      # Game constants
-├── tests/
-│   ├── __init__.py
-│   ├── conftest.py           # Pytest fixtures
-│   ├── test_game/
-│   │   ├── test_engine.py
-│   │   ├── test_code.py
-│   │   ├── test_feedback.py
-│   │   └── test_score.py
-│   ├── test_players/
-│   │   ├── test_human.py
-│   │   └── test_bot.py
-│   ├── test_strategies/
-│   │   └── test_simple_ai.py
-│   └── test_ui/
-│       ├── test_colors.py
-│       └── test_input.py
-├── examples/
-│   ├── basic_game.py         # Simple usage example
-│   └── custom_config.py      # Configuration examples
-├── docs/
-│   ├── game_rules.md         # Detailed rules
-│   ├── ai_strategy.md        # AI algorithm explanation
-│   └── api_reference.md      # Code documentation
-├── .gitignore
-├── pyproject.toml
-├── setup.py
-├── requirements.txt          # Empty (no runtime deps)
-├── requirements-dev.txt      # Development dependencies
-├── README.md
-├── DEVELOPMENT_PLAN.md
-└── LICENSE
-```
+TODO
 
 ---
 
