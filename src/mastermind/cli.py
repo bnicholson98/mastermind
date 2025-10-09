@@ -81,23 +81,39 @@ def get_player_names(input_handler: InputHandler, mode: int) -> Tuple[str, str]:
     """
     if mode == 0:  # Human vs Human
         print("\nPlayer 1:")
-        name1 = input("Enter your name: ").strip() or "Player 1"
+        while True:
+            name1 = input("Enter your name: ").strip()
+            if name1:
+                break
+            print("❌ Name cannot be blank. Please enter a name.")
         print(f"Welcome, {name1}!")
         
         print("\nPlayer 2:")
-        name2 = input("Enter your name: ").strip() or "Player 2"
+        while True:
+            name2 = input("Enter your name: ").strip()
+            if name2:
+                break
+            print("❌ Name cannot be blank. Please enter a name.")
         print(f"Welcome, {name2}!")
         
         return name1, name2
     
     elif mode == 1:  # Human breaks bot's code
         print("\nEnter your name:")
-        name = input("Name: ").strip() or "Player"
+        while True:
+            name = input("Name: ").strip()
+            if name:
+                break
+            print("❌ Name cannot be blank. Please enter a name.")
         return "Computer", name
     
     else:  # mode == 2, Human makes code for bot
         print("\nEnter your name:")
-        name = input("Name: ").strip() or "Player"
+        while True:
+            name = input("Name: ").strip()
+            if name:
+                break
+            print("❌ Name cannot be blank. Please enter a name.")
         return name, "Computer"
 
 
@@ -146,8 +162,11 @@ def play_game(settings: GameSettings, player1: Player, player2: Player, display:
     display.show_game_settings(settings)
     input("\nPress Enter to start the game...")
     
-    # Play the game
+    # Play the game - each round has two games (each player as maker once)
+    game_count = 0
     for round_num in range(1, settings.num_rounds + 1):
+        # First game of the round
+        game_count += 1
         display.clear_screen()
         display.show_round_header(
             round_num, 
@@ -155,14 +174,32 @@ def play_game(settings: GameSettings, player1: Player, player2: Player, display:
             engine.code_maker.get_name(),
             engine.code_breaker.get_name()
         )
+        print(f"(Game {game_count}/{settings.num_rounds * 2})")
         
-        # Play the round
+        # Play first half of round
         round_result = engine.play_round(round_num)
-        
-        # Show round result
         display.show_round_result(round_result)
         
-        # Switch players for next round (if not last round)
+        # Switch players
+        engine.switch_players()
+        input("\nPress Enter to switch roles...")
+        
+        # Second game of the round
+        game_count += 1
+        display.clear_screen()
+        display.show_round_header(
+            round_num, 
+            settings.num_rounds,
+            engine.code_maker.get_name(),
+            engine.code_breaker.get_name()
+        )
+        print(f"(Game {game_count}/{settings.num_rounds * 2})")
+        
+        # Play second half of round
+        round_result = engine.play_round(round_num)
+        display.show_round_result(round_result)
+        
+        # Switch back for next round (if not last round)
         if round_num < settings.num_rounds:
             engine.switch_players()
             input("\nPress Enter to continue to next round...")

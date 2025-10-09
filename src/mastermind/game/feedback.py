@@ -39,6 +39,7 @@ class Feedback:
     
     def __str__(self) -> str:
         """Return string for display."""
+        # Note: ● = black (correct position), ○ = white (wrong position)
         return f"{'●' * self.black_pegs}{'○' * self.white_pegs}"
 
 

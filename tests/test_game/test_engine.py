@@ -71,12 +71,13 @@ class TestGameEngine:
         engine = GameEngine(settings, p1, p2)
         result = engine.run()
         
-        assert len(result.rounds) == 1
-        round_result = result.rounds[0]
+        # Now 1 round = 2 games (each player as maker once)
+        assert len(result.rounds) == 2
+        round_result = result.rounds[0]  # Check first game
         
         assert round_result.code_broken
         assert round_result.attempts_used == 1
-        assert round_result.points_awarded == 9
+        assert round_result.points_awarded == 1  # 1 point for 1 attempt
     
     def test_single_round_max_attempts(self):
         """Test when breaker uses all attempts."""
@@ -94,7 +95,7 @@ class TestGameEngine:
         round_result = result.rounds[0]
         assert not round_result.code_broken
         assert round_result.attempts_used == 3
-        assert round_result.points_awarded == 10
+        assert round_result.points_awarded == 4  # 3 + 1 for not broken
     
     def test_guess_history_recorded(self):
         """Test that guess history is properly recorded."""

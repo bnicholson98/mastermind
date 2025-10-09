@@ -74,7 +74,7 @@ class TestIntegration:
         - Scoreboard accumulation
         - Winner determination
         """
-        settings = GameSettings(num_rounds=4, code_length=4, max_attempts=10)
+        settings = GameSettings(num_rounds=2, code_length=4, max_attempts=10)  # 2 rounds = 4 games
         
         # Set up game scenarios
         codes_p1 = [
@@ -86,10 +86,10 @@ class TestIntegration:
             Code(['Y', 'Y', 'B', 'B']),  # Round 4
         ]
         
-        # Round 1: Player2 breaks in 3 attempts (7 pts to P1)
-        # Round 2: Player1 breaks in 1 attempt (9 pts to P2)
-        # Round 3: Player2 never breaks (10 pts to P1)
-        # Round 4: Player1 breaks in 5 attempts (5 pts to P2)
+        # Round 1 Game 1: Player2 breaks in 3 attempts (3 pts to P1)
+        # Round 1 Game 2: Player1 breaks in 1 attempt (1 pt to P2)
+        # Round 2 Game 1: Player2 never breaks (11 pts to P1)
+        # Round 2 Game 2: Player1 breaks in 5 attempts (5 pts to P2)
         guesses_p1 = [
             [Code(['R', 'R', 'G', 'G'])],  # Round 2: instant
             [Code(['Y', 'B', 'Y', 'B'])] + [Code(['Y', 'Y', 'B', 'Y'])] * 3 + [Code(['Y', 'Y', 'B', 'B'])],  # Round 4: 5 attempts
@@ -105,7 +105,7 @@ class TestIntegration:
         engine = GameEngine(settings, player1, player2)
         result = engine.run()
         
-        # Verify round count
+        # Verify round count (2 rounds * 2 games each = 4 total games)
         assert len(result.rounds) == 4
         
         # Verify role switching
@@ -119,23 +119,23 @@ class TestIntegration:
         # Verify round outcomes
         assert result.rounds[0].code_broken is True
         assert result.rounds[0].attempts_used == 3
-        assert result.rounds[0].points_awarded == 7
+        assert result.rounds[0].points_awarded == 3
         
         assert result.rounds[1].code_broken is True
         assert result.rounds[1].attempts_used == 1
-        assert result.rounds[1].points_awarded == 9
+        assert result.rounds[1].points_awarded == 1
         
         assert result.rounds[2].code_broken is False
         assert result.rounds[2].attempts_used == 10
-        assert result.rounds[2].points_awarded == 10
+        assert result.rounds[2].points_awarded == 11
         
         assert result.rounds[3].code_broken is True
         assert result.rounds[3].attempts_used == 5
         assert result.rounds[3].points_awarded == 5
         
         # Verify final scores
-        assert result.final_scores["Player1"] == 17  # 7 + 10
-        assert result.final_scores["Player2"] == 14  # 9 + 5
+        assert result.final_scores["Player1"] == 14  # 3 + 11
+        assert result.final_scores["Player2"] == 6   # 1 + 5
         assert result.winner == "Player1"
     
     @patch('builtins.print')  # Suppress print output
@@ -161,15 +161,15 @@ class TestIntegration:
         player1 = HumanPlayer("Alice", mock_input1, mock_display)
         player2 = HumanPlayer("Bob", mock_input2, mock_display)
         
-        settings = GameSettings(num_rounds=2, code_length=4, max_attempts=10)
+        settings = GameSettings(num_rounds=1, code_length=4, max_attempts=10)  # 1 round = 2 games
         engine = GameEngine(settings, player1, player2)
         
         result = engine.run()
         
-        # Both players should get 9 points (correct on first try)
-        assert len(result.rounds) == 2
+        # Both players should get 1 point (correct on first try)
+        assert len(result.rounds) == 2  # 1 round * 2 games
         assert result.rounds[0].code_broken is True
         assert result.rounds[1].code_broken is True
-        assert result.final_scores["Alice"] == 9
-        assert result.final_scores["Bob"] == 9
+        assert result.final_scores["Alice"] == 1
+        assert result.final_scores["Bob"] == 1
         assert result.winner is None  # Tie

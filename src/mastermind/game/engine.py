@@ -36,11 +36,20 @@ class GameEngine:
         """
         rounds: List[RoundResult] = []
         
+        # Each round consists of TWO games (each player gets to be code maker once)
         for round_num in range(1, self.settings.num_rounds + 1):
+            # First game of the round
             round_result = self.play_round(round_num)
             rounds.append(round_result)
             
-            # Switch roles for next round
+            # Switch roles
+            self.switch_players()
+            
+            # Second game of the round (same round number, but players switched)
+            round_result = self.play_round(round_num)
+            rounds.append(round_result)
+            
+            # Switch back for next round (so player1 starts as maker again)
             if round_num < self.settings.num_rounds:
                 self.switch_players()
         

@@ -117,9 +117,9 @@ class TestDisplay:
         
         captured = capsys.readouterr()
         assert "FINAL SCORES" in captured.out
-        assert "Player1: 7 points" in captured.out
+        assert "Player1: 3 points" in captured.out
         assert "Player2: 5 points" in captured.out
-        assert "WINNER: Player1" in captured.out
+        assert "WINNER: Player2" in captured.out  # Player2 has more points now
     
     def test_show_colors(self, capsys):
         """Test color display."""

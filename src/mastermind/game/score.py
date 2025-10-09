@@ -17,8 +17,8 @@ class ScoreBoard:
         """Add score for a round.
         
         Scoring:
-        - Code not broken: 10 points to code maker
-        - Code broken: (max_attempts - attempts_used) points to code maker
+        - Code not broken: (max_attempts + 1) points to code maker
+        - Code broken: attempts_used points to code maker
         
         Args:
             player: Name of the code maker (who receives points)
@@ -30,9 +30,9 @@ class ScoreBoard:
             Points awarded this round
         """
         if not code_broken:
-            points = POINTS_FOR_UNBROKEN_CODE
+            points = max_attempts + 1  # 11 points for 10 max attempts
         else:
-            points = max(0, max_attempts - attempts_used)
+            points = attempts_used  # 1 point per attempt taken
         
         if player not in self._scores:
             self._scores[player] = 0
