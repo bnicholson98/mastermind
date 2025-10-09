@@ -54,10 +54,12 @@ src/mastermind/
 - [x] Implement `messages` for text constants
 - [x] Unit tests for all UI components
 
-### Phase 4: Human Player
-- [ ] Implement `Player` ABC
-- [ ] Implement `HumanPlayer`
-- [ ] Test Human vs Human mode
+### ✅ Phase 4: Human Player
+- [x] Implement `Player` ABC (already done in Phase 2)
+- [x] Implement `HumanPlayer`
+- [x] Implement CLI for game execution
+- [x] Test Human vs Human mode
+- [x] Make game fully playable
 
 ### Phase 5: AI Player
 - [ ] Implement `GuessingStrategy` ABC

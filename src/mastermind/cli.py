@@ -1,6 +1,236 @@
-"""Command-line interface for Mastermind game.
+"""Command-line interface for Mastermind game."""
 
-This module handles argument parsing and game initialization.
-"""
+import argparse
+from typing import Optional, Tuple
 
-# TODO: Implement CLI
+from mastermind.config.settings import GameSettings
+from mastermind.config.constants import DEFAULT_COLORS
+from mastermind.game.engine import GameEngine
+from mastermind.players.base import Player
+from mastermind.players.human import HumanPlayer
+from mastermind.ui.display import Display
+from mastermind.ui.input import InputHandler
+from mastermind.ui.messages import GAME_MODES, WELCOME_MESSAGE, PLAY_AGAIN_PROMPT
+from mastermind.ui.colors import ColorSet
+
+
+def parse_args():
+    """Parse command-line arguments."""
+    parser = argparse.ArgumentParser(
+        description="Mastermind - A classic code-breaking puzzle game"
+    )
+    
+    parser.add_argument(
+        "--pegs",
+        type=int,
+        default=4,
+        help="Number of pegs in the code (default: 4)"
+    )
+    
+    parser.add_argument(
+        "--colors",
+        type=int,
+        default=6,
+        help="Number of colors available (default: 6)"
+    )
+    
+    parser.add_argument(
+        "--tries",
+        type=int,
+        default=10,
+        help="Maximum number of attempts (default: 10)"
+    )
+    
+    parser.add_argument(
+        "--rounds",
+        type=int,
+        default=5,
+        help="Number of rounds to play (default: 5)"
+    )
+    
+    parser.add_argument(
+        "--no-duplicates",
+        action="store_true",
+        help="Disallow duplicate colors in codes"
+    )
+    
+    parser.add_argument(
+        "--no-emoji",
+        action="store_true",
+        help="Disable emoji display"
+    )
+    
+    parser.add_argument(
+        "--no-color",
+        action="store_true",
+        help="Disable ANSI color codes"
+    )
+    
+    return parser.parse_args()
+
+
+def get_player_names(input_handler: InputHandler, mode: int) -> Tuple[str, str]:
+    """Get player names based on game mode.
+    
+    Args:
+        input_handler: Input handler for user input
+        mode: Game mode (0=HvH, 1=HvB breaker, 2=HvB maker)
+        
+    Returns:
+        Tuple of (player1_name, player2_name)
+    """
+    if mode == 0:  # Human vs Human
+        print("\nPlayer 1:")
+        name1 = input("Enter your name: ").strip() or "Player 1"
+        print(f"Welcome, {name1}!")
+        
+        print("\nPlayer 2:")
+        name2 = input("Enter your name: ").strip() or "Player 2"
+        print(f"Welcome, {name2}!")
+        
+        return name1, name2
+    
+    elif mode == 1:  # Human breaks bot's code
+        print("\nEnter your name:")
+        name = input("Name: ").strip() or "Player"
+        return "Computer", name
+    
+    else:  # mode == 2, Human makes code for bot
+        print("\nEnter your name:")
+        name = input("Name: ").strip() or "Player"
+        return name, "Computer"
+
+
+def create_players(mode: int, names: Tuple[str, str], 
+                   input_handler: InputHandler, display: Display) -> Tuple[Player, Player]:
+    """Create players based on game mode.
+    
+    Args:
+        mode: Game mode
+        names: Player names
+        input_handler: Input handler
+        display: Display manager
+        
+    Returns:
+        Tuple of (player1, player2)
+    """
+    if mode == 0:  # Human vs Human
+        player1 = HumanPlayer(names[0], input_handler, display)
+        player2 = HumanPlayer(names[1], input_handler, display)
+    elif mode == 1:  # Human breaks bot's code
+        # Bot makes code, human breaks - TODO: implement bot
+        print("\n⚠️  Bot player not yet implemented. Using second human player for now.")
+        player1 = HumanPlayer(names[0] + " (acting as bot)", input_handler, display)
+        player2 = HumanPlayer(names[1], input_handler, display)
+    else:  # Human makes code for bot
+        # Human makes code, bot breaks - TODO: implement bot
+        print("\n⚠️  Bot player not yet implemented. Using second human player for now.")
+        player1 = HumanPlayer(names[0], input_handler, display)
+        player2 = HumanPlayer(names[1] + " (acting as bot)", input_handler, display)
+    
+    return player1, player2
+
+
+def play_game(settings: GameSettings, player1: Player, player2: Player, display: Display) -> None:
+    """Play a complete game.
+    
+    Args:
+        settings: Game settings
+        player1: First player
+        player2: Second player  
+        display: Display manager
+    """
+    engine = GameEngine(settings, player1, player2)
+    
+    # Show game settings
+    display.show_game_settings(settings)
+    input("\nPress Enter to start the game...")
+    
+    # Play the game
+    for round_num in range(1, settings.num_rounds + 1):
+        display.clear_screen()
+        display.show_round_header(
+            round_num, 
+            settings.num_rounds,
+            engine.code_maker.get_name(),
+            engine.code_breaker.get_name()
+        )
+        
+        # Play the round
+        round_result = engine.play_round(round_num)
+        
+        # Show round result
+        display.show_round_result(round_result)
+        
+        # Switch players for next round (if not last round)
+        if round_num < settings.num_rounds:
+            engine.switch_players()
+            input("\nPress Enter to continue to next round...")
+    
+    # Show final results
+    display.clear_screen()
+    display.show_final_scores(engine.scoreboard)
+
+
+def main():
+    """Main entry point for the game."""
+    args = parse_args()
+    
+    # Create display and input handler
+    color_set = ColorSet.default()
+    display = Display(
+        color_set=color_set,
+        use_emoji=not args.no_emoji,
+        use_ansi=not args.no_color
+    )
+    input_handler = InputHandler(color_set)
+    
+    # Show welcome
+    display.clear_screen()
+    display.show_welcome()
+    print(WELCOME_MESSAGE)
+    
+    playing = True
+    while playing:
+        # Get game mode
+        mode_choice = input_handler.get_menu_choice(GAME_MODES, "Select game mode: ")
+        
+        if mode_choice == 3:  # Quit
+            print("\nThanks for playing! Goodbye! 👋")
+            break
+        
+        # Get player names
+        names = get_player_names(input_handler, mode_choice)
+        
+        # Create players
+        player1, player2 = create_players(mode_choice, names, input_handler, display)
+        
+        # Create game settings
+        settings = GameSettings(
+            code_length=args.pegs,
+            num_colors=args.colors,
+            max_attempts=args.tries,
+            num_rounds=args.rounds,
+            allow_duplicates=not args.no_duplicates
+        )
+        
+        # Validate settings
+        if not settings.allow_duplicates and settings.code_length > settings.num_colors:
+            print(f"\n❌ Error: Cannot have {settings.code_length} pegs without duplicates")
+            print(f"   when only {settings.num_colors} colors are available.")
+            print("   Either reduce pegs, increase colors, or allow duplicates.")
+            continue
+        
+        # Play the game
+        display.clear_screen()
+        play_game(settings, player1, player2, display)
+        
+        # Ask to play again
+        playing = input_handler.get_yes_no(PLAY_AGAIN_PROMPT)
+        if playing:
+            display.clear_screen()
+            display.show_welcome()
+
+
+if __name__ == "__main__":
+    main()

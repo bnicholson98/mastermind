@@ -1,11 +1,13 @@
 """Integration tests for complete game flow."""
 
 from typing import List
+from unittest.mock import Mock, patch
 
 from mastermind.game.engine import GameEngine
 from mastermind.game.code import Code, CodeGenerator
 from mastermind.config.settings import GameSettings, GuessResult
 from mastermind.players.base import Player
+from mastermind.players.human import HumanPlayer
 
 
 class MockPlayer(Player):
@@ -60,7 +62,8 @@ class MockPlayer(Player):
 class TestIntegration:
     """Integration tests for complete game scenarios."""
     
-    def test_complete_game_flow(self):
+    @patch('builtins.print')  # Suppress print output during tests
+    def test_complete_game_flow(self, mock_print):
         """Test a complete multi-round game with various scenarios.
         
         This test covers:
@@ -134,3 +137,39 @@ class TestIntegration:
         assert result.final_scores["Player1"] == 17  # 7 + 10
         assert result.final_scores["Player2"] == 14  # 9 + 5
         assert result.winner == "Player1"
+    
+    @patch('builtins.print')  # Suppress print output
+    def test_human_player_integration(self, mock_print):
+        """Test that HumanPlayer works with the game engine."""
+        # Create mocked human players
+        mock_input1 = Mock()
+        mock_input1.get_code.side_effect = [
+            Code(['R', 'G', 'B', 'Y']),  # Secret code for round 1 (as maker)
+            Code(['P', 'O', 'P', 'O']),  # Guess for round 2 (as breaker - correct!)
+        ]
+        mock_input1.press_enter_to_continue = Mock()
+        
+        mock_input2 = Mock()
+        mock_input2.get_code.side_effect = [
+            Code(['R', 'G', 'B', 'Y']),  # Guess for round 1 (as breaker - correct!)
+            Code(['P', 'O', 'P', 'O']),  # Secret code for round 2 (as maker)
+        ]
+        mock_input2.press_enter_to_continue = Mock()
+        
+        mock_display = Mock()
+        
+        player1 = HumanPlayer("Alice", mock_input1, mock_display)
+        player2 = HumanPlayer("Bob", mock_input2, mock_display)
+        
+        settings = GameSettings(num_rounds=2, code_length=4, max_attempts=10)
+        engine = GameEngine(settings, player1, player2)
+        
+        result = engine.run()
+        
+        # Both players should get 9 points (correct on first try)
+        assert len(result.rounds) == 2
+        assert result.rounds[0].code_broken is True
+        assert result.rounds[1].code_broken is True
+        assert result.final_scores["Alice"] == 9
+        assert result.final_scores["Bob"] == 9
+        assert result.winner is None  # Tie
