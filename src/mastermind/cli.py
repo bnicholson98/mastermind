@@ -174,7 +174,6 @@ def play_game(settings: GameSettings, player1: Player, player2: Player, display:
             engine.code_maker.get_name(),
             engine.code_breaker.get_name()
         )
-        print(f"(Game {game_count}/{settings.num_rounds * 2})")
         
         # Play first half of round
         round_result = engine.play_round(round_num)
@@ -193,7 +192,6 @@ def play_game(settings: GameSettings, player1: Player, player2: Player, display:
             engine.code_maker.get_name(),
             engine.code_breaker.get_name()
         )
-        print(f"(Game {game_count}/{settings.num_rounds * 2})")
         
         # Play second half of round
         round_result = engine.play_round(round_num)
