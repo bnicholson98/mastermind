@@ -61,11 +61,14 @@ src/mastermind/
 - [x] Test Human vs Human mode
 - [x] Make game fully playable
 
-### Phase 5: AI Player
-- [ ] Implement `GuessingStrategy` ABC
-- [ ] Implement `SimpleAI` (constraint satisfaction)
-- [ ] Implement `BotPlayer`
-- [ ] Test Human vs Bot modes
+### ✅ Phase 5: AI Player
+- [x] Implement `GuessingStrategy` ABC
+- [x] Implement `RandomStrategy` (Easy - random guessing)
+- [x] Implement `SimpleStrategy` (Medium - constraint satisfaction)
+- [x] Implement `KnuthStrategy` (Hard - minimax algorithm)
+- [x] Implement `BotPlayer`
+- [x] Integrate bot difficulty selection in CLI
+- [x] Test all strategies and bot player
 
 ### Phase 6: CLI & Integration
 - [ ] Implement CLI with argparse

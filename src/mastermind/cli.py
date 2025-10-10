@@ -8,6 +8,10 @@ from mastermind.config.constants import DEFAULT_COLORS
 from mastermind.game.engine import GameEngine
 from mastermind.players.base import Player
 from mastermind.players.human import HumanPlayer
+from mastermind.players.bot import BotPlayer
+from mastermind.strategies.random_strategy import RandomStrategy
+from mastermind.strategies.simple_strategy import SimpleStrategy
+from mastermind.strategies.knuth_strategy import KnuthStrategy
 from mastermind.ui.display import Display
 from mastermind.ui.input import InputHandler
 from mastermind.ui.messages import GAME_MODES, WELCOME_MESSAGE, PLAY_AGAIN_PROMPT
@@ -117,8 +121,48 @@ def get_player_names(input_handler: InputHandler, mode: int) -> Tuple[str, str]:
         return name, "Computer"
 
 
+def get_bot_difficulty(input_handler: InputHandler) -> str:
+    """Get bot difficulty level from user.
+    
+    Args:
+        input_handler: Input handler for user input
+        
+    Returns:
+        Difficulty level ('easy', 'medium', or 'hard')
+    """
+    difficulties = ["Easy (Random)", "Medium (Smart)", "Hard (Expert)", "Back"]
+    choice = input_handler.get_menu_choice(difficulties, "Select bot difficulty: ")
+    
+    if choice == 3:  # Back
+        return None
+    
+    return ['easy', 'medium', 'hard'][choice]
+
+
+def create_bot_player(name: str, difficulty: str, settings: GameSettings) -> BotPlayer:
+    """Create a bot player with specified difficulty.
+    
+    Args:
+        name: Bot name
+        difficulty: Difficulty level ('easy', 'medium', or 'hard')
+        settings: Game settings for strategy initialization
+        
+    Returns:
+        BotPlayer with appropriate strategy
+    """
+    if difficulty == 'easy':
+        strategy = RandomStrategy(settings)
+    elif difficulty == 'medium':
+        strategy = SimpleStrategy(settings)
+    else:  # hard
+        strategy = KnuthStrategy(settings)
+    
+    return BotPlayer(name, strategy)
+
+
 def create_players(mode: int, names: Tuple[str, str], 
-                   input_handler: InputHandler, display: Display) -> Tuple[Player, Player]:
+                   input_handler: InputHandler, display: Display,
+                   settings: GameSettings) -> Tuple[Player, Player]:
     """Create players based on game mode.
     
     Args:
@@ -126,6 +170,7 @@ def create_players(mode: int, names: Tuple[str, str],
         names: Player names
         input_handler: Input handler
         display: Display manager
+        settings: Game settings (needed for bot strategy)
         
     Returns:
         Tuple of (player1, player2)
@@ -134,15 +179,19 @@ def create_players(mode: int, names: Tuple[str, str],
         player1 = HumanPlayer(names[0], input_handler, display)
         player2 = HumanPlayer(names[1], input_handler, display)
     elif mode == 1:  # Human breaks bot's code
-        # Bot makes code, human breaks - TODO: implement bot
-        print("\n⚠️  Bot player not yet implemented. Using second human player for now.")
-        player1 = HumanPlayer(names[0] + " (acting as bot)", input_handler, display)
+        # Bot makes code, human breaks
+        difficulty = get_bot_difficulty(input_handler)
+        if difficulty is None:
+            return None  # User went back
+        player1 = create_bot_player(names[0], difficulty, settings)
         player2 = HumanPlayer(names[1], input_handler, display)
-    else:  # Human makes code for bot
-        # Human makes code, bot breaks - TODO: implement bot
-        print("\n⚠️  Bot player not yet implemented. Using second human player for now.")
+    else:  # mode == 2: Human makes code for bot
+        # Human makes code, bot breaks
+        difficulty = get_bot_difficulty(input_handler)
+        if difficulty is None:
+            return None  # User went back
         player1 = HumanPlayer(names[0], input_handler, display)
-        player2 = HumanPlayer(names[1] + " (acting as bot)", input_handler, display)
+        player2 = create_bot_player(names[1], difficulty, settings)
     
     return player1, player2
 
@@ -234,13 +283,7 @@ def main():
             print("\nThanks for playing! Goodbye! 👋")
             break
         
-        # Get player names
-        names = get_player_names(input_handler, mode_choice)
-        
-        # Create players
-        player1, player2 = create_players(mode_choice, names, input_handler, display)
-        
-        # Create game settings
+        # Create game settings first (needed for bot players)
         settings = GameSettings(
             code_length=args.pegs,
             num_colors=args.colors,
@@ -255,6 +298,18 @@ def main():
             print(f"   when only {settings.num_colors} colors are available.")
             print("   Either reduce pegs, increase colors, or allow duplicates.")
             continue
+        
+        # Get player names
+        names = get_player_names(input_handler, mode_choice)
+        
+        # Create players (now includes settings for bot strategy)
+        players = create_players(mode_choice, names, input_handler, display, settings)
+        
+        # Check if user went back from bot difficulty selection
+        if players is None:
+            continue
+        
+        player1, player2 = players
         
         # Play the game
         display.clear_screen()
