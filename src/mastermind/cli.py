@@ -78,7 +78,7 @@ def get_player_names(input_handler: InputHandler, mode: int) -> Tuple[str, str]:
     
     Args:
         input_handler: Input handler for user input
-        mode: Game mode (0=HvH, 1=HvB breaker, 2=HvB maker)
+        mode: Game mode (0=HvH, 1=HvB)
         
     Returns:
         Tuple of (player1_name, player2_name)
@@ -102,16 +102,7 @@ def get_player_names(input_handler: InputHandler, mode: int) -> Tuple[str, str]:
         
         return name1, name2
     
-    elif mode == 1:  # Human breaks bot's code
-        print("\nEnter your name:")
-        while True:
-            name = input("Name: ").strip()
-            if name:
-                break
-            print("❌ Name cannot be blank. Please enter a name.")
-        return "Computer", name
-    
-    else:  # mode == 2, Human makes code for bot
+    else:  # mode == 1, Human vs Bot
         print("\nEnter your name:")
         while True:
             name = input("Name: ").strip()
@@ -178,15 +169,7 @@ def create_players(mode: int, names: Tuple[str, str],
     if mode == 0:  # Human vs Human
         player1 = HumanPlayer(names[0], input_handler, display)
         player2 = HumanPlayer(names[1], input_handler, display)
-    elif mode == 1:  # Human breaks bot's code
-        # Bot makes code, human breaks
-        difficulty = get_bot_difficulty(input_handler)
-        if difficulty is None:
-            return None  # User went back
-        player1 = create_bot_player(names[0], difficulty, settings)
-        player2 = HumanPlayer(names[1], input_handler, display)
-    else:  # mode == 2: Human makes code for bot
-        # Human makes code, bot breaks
+    else:  # mode == 1: Human vs Bot
         difficulty = get_bot_difficulty(input_handler)
         if difficulty is None:
             return None  # User went back
@@ -194,6 +177,83 @@ def create_players(mode: int, names: Tuple[str, str],
         player2 = create_bot_player(names[1], difficulty, settings)
     
     return player1, player2
+
+
+def play_round_with_display(engine: GameEngine, round_num: int, display: Display) -> 'RoundResult':
+    """Play a round with live display for bot guesses.
+    
+    Args:
+        engine: Game engine
+        round_num: Current round number
+        display: Display manager
+        
+    Returns:
+        RoundResult
+    """
+    from mastermind.config.settings import GuessResult
+    from mastermind.game.feedback import FeedbackCalculator
+    
+    # Code maker creates the secret code
+    secret_code = engine.code_maker.make_code(engine.settings)
+    
+    # Code breaker tries to guess
+    guess_history = []
+    code_broken = False
+    
+    # Check if breaker is a bot
+    is_bot = isinstance(engine.code_breaker, BotPlayer)
+    
+    # Show header for bot attempts
+    if is_bot:
+        print(f"\n{engine.code_breaker.get_name()} is thinking...")
+        print("-" * 50)
+    
+    for attempt in range(1, engine.settings.max_attempts + 1):
+        # Get guess from code breaker
+        guess = engine.code_breaker.make_guess(attempt, guess_history, engine.settings)
+        
+        # Calculate feedback
+        feedback = FeedbackCalculator.calculate(secret_code, guess)
+        
+        # If bot is guessing, show the attempt immediately
+        if is_bot:
+            display.show_guess_result(attempt, guess, feedback)
+            import time
+            time.sleep(0.5)  # Brief pause so player can see the guess
+        
+        # Record the guess
+        guess_result = GuessResult(
+            guess=guess,
+            feedback=feedback,
+            attempt_number=attempt
+        )
+        guess_history.append(guess_result)
+        
+        # Check if code was broken
+        if feedback.is_correct(engine.settings.code_length):
+            code_broken = True
+            break
+    
+    # Calculate and record score
+    attempts_used = len(guess_history)
+    points = engine.scoreboard.add_round_score(
+        engine.code_maker.get_name(),
+        attempts_used,
+        engine.settings.max_attempts,
+        code_broken
+    )
+    
+    from mastermind.config.settings import RoundResult
+    return RoundResult(
+        round_number=round_num,
+        code_maker=engine.code_maker.get_name(),
+        code_breaker=engine.code_breaker.get_name(),
+        secret_code=secret_code,
+        guess_history=guess_history,
+        code_broken=code_broken,
+        attempts_used=attempts_used,
+        points_awarded=points
+    )
 
 
 def play_game(settings: GameSettings, player1: Player, player2: Player, display: Display) -> None:
@@ -225,7 +285,7 @@ def play_game(settings: GameSettings, player1: Player, player2: Player, display:
         )
         
         # Play first half of round
-        round_result = engine.play_round(round_num)
+        round_result = play_round_with_display(engine, round_num, display)
         display.show_round_result(round_result)
         
         # Switch players
@@ -243,7 +303,7 @@ def play_game(settings: GameSettings, player1: Player, player2: Player, display:
         )
         
         # Play second half of round
-        round_result = engine.play_round(round_num)
+        round_result = play_round_with_display(engine, round_num, display)
         display.show_round_result(round_result)
         
         # Switch back for next round (if not last round)
@@ -279,7 +339,7 @@ def main():
         # Get game mode
         mode_choice = input_handler.get_menu_choice(GAME_MODES, "Select game mode: ")
         
-        if mode_choice == 3:  # Quit
+        if mode_choice == 2:  # Quit
             print("\nThanks for playing! Goodbye! 👋")
             break
         

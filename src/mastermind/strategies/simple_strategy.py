@@ -59,6 +59,10 @@ class SimpleStrategy(GuessingStrategy):
     def make_guess(self, attempt: int, history: List[GuessResult]) -> Code:
         """Make a guess based on constraint satisfaction.
         
+        Uses a simpler strategy than Knuth - no minimax optimization.
+        Just filters possibilities and picks randomly, which is less
+        efficient but still better than purely random guessing.
+        
         Args:
             attempt: Current attempt number (1-indexed)
             history: List of previous guesses and their feedback
@@ -66,6 +70,25 @@ class SimpleStrategy(GuessingStrategy):
         Returns:
             Next guess that satisfies all constraints
         """
+        import random
+        from mastermind.config.constants import DEFAULT_COLORS
+        
+        # First guess: use a different strategy than Knuth (less optimal)
+        # Pick a random valid code instead of the optimal starting guess
+        if attempt == 1:
+            colors = DEFAULT_COLORS[:self.settings.num_colors]
+            # Make a random first guess (not optimal like Knuth)
+            first_guess = []
+            available = list(colors) if self.settings.allow_duplicates else list(colors)
+            for _ in range(self.settings.code_length):
+                if not self.settings.allow_duplicates and not available:
+                    break
+                color = random.choice(available)
+                first_guess.append(color)
+                if not self.settings.allow_duplicates:
+                    available.remove(color)
+            return Code(first_guess)
+        
         # Filter possible codes based on all previous feedback
         if history:
             self._filter_possibilities(history[-1])
@@ -73,14 +96,18 @@ class SimpleStrategy(GuessingStrategy):
         # If no possibilities remain (shouldn't happen), generate random
         if not self.possible_codes:
             from mastermind.game.code import CodeGenerator
+            colors = DEFAULT_COLORS[:self.settings.num_colors]
             return CodeGenerator.generate_random(
                 self.settings.code_length,
-                self.settings.num_colors,
+                colors,
                 self.settings.allow_duplicates
             )
         
-        # Return first remaining possibility
-        next_guess = list(self.possible_codes)[0]
+        # Simple strategy: Just pick randomly from remaining possibilities
+        # No minimax optimization like Knuth uses
+        possible_list = list(self.possible_codes)
+        next_guess = random.choice(possible_list)
+        
         return Code(list(next_guess))
     
     def _filter_possibilities(self, last_result: GuessResult) -> None:

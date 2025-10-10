@@ -3,8 +3,7 @@
 # Game modes
 GAME_MODES = [
     "Human vs Human",
-    "Human vs Bot (You break the code)",
-    "Human vs Bot (You make the code)",
+    "Human vs Bot",
     "Quit"
 ]
 
